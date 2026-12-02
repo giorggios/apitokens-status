@@ -1,0 +1,9 @@
+﻿{
+  "name": "APITokens 算力中转站",
+  "apiHost": "https://v1.apitokens.market/v1",
+  "models": [
+    "openai/gpt-4.1",
+    "qwen/qwen3.5-9b"
+  ],
+  "notes": "按量计费不过期，支持加密货币自助充值，适配 Cursor / Cline / Cherry Studio / LobeChat"
+}

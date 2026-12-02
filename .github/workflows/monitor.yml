@@ -1,0 +1,64 @@
+﻿name: 节点实时状态监控
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检测节点连通性与响应耗时
+        id: check
+        run: |
+          START=$(date +%s%3N)
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://v1.apitokens.market/v1/models" || echo "000")
+          END=$(date +%s%3N)
+          LATENCY=$((END - START))
+          NOW=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S CST')
+          if [ "$CODE" = "200" ] || [ "$CODE" = "401" ]; then
+            STATUS="🟢 正常在线 (HTTP $CODE)"
+          else
+            STATUS="🔴 节点波动 (HTTP $CODE)"
+          fi
+          echo "status=$STATUS" >> $GITHUB_OUTPUT
+          echo "latency=${LATENCY}ms" >> $GITHUB_OUTPUT
+          echo "time=$NOW" >> $GITHUB_OUTPUT
+
+      - name: 更新中文状态面板
+        run: |
+          cat << EOF > README.md
+          # APITokens 算力中转站 — 节点实时状态与一键接入中心
+
+          > 本页面由自动化工作流每 30 分钟实时探测一次线路连通性与延迟，数据真实可查。
+
+          ## 实时节点监控
+
+          | 节点名称 | 接口地址 | 当前状态 | 探测延迟 | 最后检测时间（北京时间） |
+          | :--- | :--- | :--- | :--- | :--- |
+          | **主线路（全球高速路由）** | \`https://v1.apitokens.market/v1\` | ${{ steps.check.outputs.status }} | **${{ steps.check.outputs.latency }}** | ${{ steps.check.outputs.time }} |
+
+          ## 客户端一键导入配置
+
+          * **LobeChat 一键接入**：[点击直达并自动填充接口配置](https://chat-preview.lobehub.com/?settings=%7B%22keyVaults%22%3A%7B%22openai%22%3A%7B%22baseURL%22%3A%22https%3A%2F%2Fv1.apitokens.market%2Fv1%22%7D%7D%7D)
+          * **Cherry Studio / Chatbox 配置模板**：直接导入本仓库中的 [\`configs/client-preset.json\`](./configs/client-preset.json)
+          * **主文档与接入教程**：[查看完整中文配置指南](https://github.com/giorggios/apitokens-relay)
+
+          ## 核心特性
+
+          * **兼容标准接口**：无缝接入 **Cursor**、**Cline**、**Roo Code**、**Cherry Studio**、**LobeChat**
+          * **按量计费不过期**：无月租捆绑，用多少扣多少，余额长期有效
+          * **支持加密支付自助充值**：无需海外银行卡，秒级到账，适合重度开发者与自动化脚本
+          EOF
+
+      - name: 自动提交状态更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "自动更新节点实时状态" && git push)
