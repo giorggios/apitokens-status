@@ -17,3 +17,8 @@
 1. 访问 **https://v1.apitokens.market** 注册账号（自动到账 $0.25 测试金）。
 2. 在后台「令牌」页面生成属于你自己的 `sk-...` 密钥。
 3. 在 **Cursor / Cline / Claude Code / Cherry Studio / New-API** 中填入 Base URL `https://v1.apitokens.market/v1` 即可开始调用。
+
+---
+
+## 💬 Official Support & B2B Wholesale (0.20x)
+- **Telegram Bot:** https://t.me/v1apibot (`@v1apibot`) — Instant B2B `0.20x` upgrade & Crypto/USDT support
